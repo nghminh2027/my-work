@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Ứng Dụng Công Việc - Hành Chính Hậu Cần</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            DEFAULT: '#0F2342',
+                            light: '#1A3A6C',
+                            dark: '#091529',
+                        },
+                        gold: {
+                            DEFAULT: '#F5B700',
+                            light: '#FFD24C',
+                            dark: '#C99600',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F4F7FB;
+            background-image: radial-gradient(#DCE5F2 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Header pattern with subtle gold grid lines */
+        .header-bg {
+            background: linear-gradient(135deg, #0F2342 0%, #16325C 55%, #1E447D 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .header-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(245, 183, 0, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(245, 183, 0, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+        .header-divider {
+            height: 4px;
+            background: repeating-linear-gradient(
+                90deg,
+                #F5B700 0px,
+                #F5B700 28px,
+                transparent 28px,
+                transparent 46px
+            );
+        }
+        /* App Card Animations */
+        .app-card {
+            transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .app-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px -8px rgba(15, 35, 66, 0.14), 0 4px 10px -4px rgba(15, 35, 66, 0.06);
+        }
+        .app-card.dragging {
+            opacity: 0.45;
+            transform: scale(0.97);
+            border: 2px dashed #F5B700 !important;
+        }
+        .app-card.drag-over {
+            border: 2px dashed #0F2342 !important;
+            background-color: #FFFBEB !important;
+            transform: scale(1.02);
+        }
+        .manage-mode .app-card {
+            cursor: grab;
+        }
+        .manage-mode .app-card:active {
+            cursor: grabbing;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #eef2f7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b8c7dc;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8aa2c3;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideInRight 0.25s ease-out forwards;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="header-bg text-white shadow-xl">
+        <!-- Decorative glow -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-gold/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-16 w-80 h-80 bg-blue-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-gold/30 text-gold text-xs font-semibold uppercase tracking-wider mb-3">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Phòng Hành Chính - Hậu Cần</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                        Cổng Ứng Dụng <span class="text-gold">Công Việc</span>
+                    </h1>
+                    <p class="mt-2 text-slate-300 text-sm sm:text-base max-w-2xl">
+                        Hệ thống quản lý tập trung các nghiệp vụ Hành chính, Hậu cần, Vận tải, Văn thư và Đào tạo. Hỗ trợ kéo-thả sắp xếp & đồng bộ tự động từ GitHub.
+                    </p>
+                </div>
+
+                <!-- Live Stats & Clock -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 min-w-[130px]">
+                        <div class="text-xs text-slate-300 font-medium flex items-center gap-1.5">
+                            <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-gold"></i> Tổng ứng dụng
+                        </div>
+                        <div id="stat-total-apps" class="text-2xl font-extrabold text-white mt-0.5">0</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 min-w-[155px]">
+                        <div class="text-xs text-slate-300 font-medium flex items-center gap-1.5">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-gold"></i> Thời gian thực
+                        </div>
+                        <div id="live-clock" class="text-lg font-bold text-white mt-0.5 tabular-nums">--:--:--</div>
+                        <div id="live-date" class="text-[11px] text-slate-300">--/--/----</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Gold dashed divider -->
+        <div class="header-divider w-full"></div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+
+        <!-- Toolbar -->
+        <div class="bg-white/90 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/80 p-4 mb-6 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+                <!-- Search -->
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Tìm theo tên ứng dụng, mô tả nghiệp vụ..." 
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy text-sm transition"
+                    >
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button 
+                        id="btn-add-app"
+                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-sm font-semibold shadow-sm transition active:scale-95"
+                    >
+                        <i data-lucide="plus" class="w-4 h-4 text-gold"></i>
+                        <span>Thêm ứng dụng</span>
+                    </button>
+
+                    <button 
+                        id="btn-github-sync"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium shadow-sm transition active:scale-95"
+                        title="Cấu hình & Đồng bộ tự động file .html từ GitHub"
+                    >
+                        <i data-lucide="github" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Đồng bộ GitHub</span>
+                    </button>
+
+                    <button 
+                        id="btn-toggle-manage"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition active:scale-95"
+                        title="Bật/tắt chế độ kéo-thả sắp xếp, sửa và xóa thẻ"
+                    >
+                        <i data-lucide="grip-horizontal" class="w-4 h-4"></i>
+                        <span>Sắp xếp & Quản lý</span>
+                    </button>
+
+                    <!-- Backup Dropdown -->
+                    <div class="relative">
+                        <button 
+                            id="btn-backup-menu"
+                            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition"
+                            title="Sao lưu / Khôi phục JSON"
+                        >
+                            <i data-lucide="database" class="w-4 h-4"></i>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <div id="backup-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-30">
+                            <button id="btn-export-json" class="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+                                <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i> Xuất sao lưu (JSON)
+                            </button>
+                            <label class="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer">
+                                <i data-lucide="upload" class="w-4 h-4 text-blue-600"></i> Nhập dữ liệu (JSON)
+                                <input type="file" id="input-import-json" accept=".json" class="hidden">
+                            </label>
+                            <div class="border-t border-slate-100 my-1"></div>
+                            <button id="btn-reset-default" class="w-full px-4 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 flex items-center gap-2.5">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Khôi phục mặc định
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="category-filters">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Manage Mode Banner -->
+        <div id="manage-banner" class="hidden mb-5 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-amber-900 text-sm">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <span><strong>Chế độ Sắp xếp & Quản lý đang bật:</strong> Kéo thả trực tiếp các thẻ để đổi vị trí, hoặc bấm nút <strong>Sửa / Xóa</strong> ở góc trên bên phải mỗi thẻ.</span>
+            </div>
+            <button id="btn-done-manage" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs shrink-0 self-start sm:self-auto">
+                Hoàn tất
+            </button>
+        </div>
+
+        <!-- Apps Grid -->
+        <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            <!-- Cards rendered by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-dashed border-slate-300 mt-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+                <i data-lucide="search-x" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-700">Không tìm thấy ứng dụng phù hợp</h3>
+            <p class="text-sm text-slate-500 mt-1">Hãy thử đổi từ khóa tìm kiếm hoặc chọn nhóm phân hệ khác.</p>
+            <button id="btn-clear-filter" class="mt-4 px-4 py-2 rounded-xl bg-navy text-white text-sm font-medium hover:bg-navy-light transition">
+                Xóa bộ lọc
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-10 border-t border-slate-200 bg-white/70 py-5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div>&copy; 2026 <strong class="text-navy">Cổng Ứng Dụng Công Việc</strong> — Thiết kế chuyên biệt cho Hành chính - Hậu cần.</div>
+            <div class="flex items-center gap-3">
+                <span id="github-status-badge" class="inline-flex items-center gap-1.5 text-slate-500">
+                    <span class="w-2 h-2 rounded-full bg-slate-300"></span> Chưa cấu hình GitHub
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal: Add / Edit App -->
+    <div id="modal-app" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-dark/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 bg-navy text-white flex items-center justify-between">
+                <h2 id="modal-app-title" class="text-lg font-bold flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-gold"></i>
+                    <span>Thêm ứng dụng mới</span>
+                </h2>
+                <button data-close-modal="modal-app" class="p-1 rounded-lg hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="form-app" class="p-6 space-y-4">
+                <input type="hidden" id="app-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Tên ứng dụng *</label>
+                    <input type="text" id="app-name" required placeholder="VD: Quản lý văn phòng phẩm" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Mô tả ngắn gọn</label>
+                    <textarea id="app-desc" rows="2" placeholder="VD: Theo dõi nhập xuất tồn, cấp phát và cảnh báo định mức..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy text-sm resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Đường dẫn (URL hoặc tên file .html)</label>
+                    <input type="text" id="app-url" placeholder="VD: van-phong-pham.html hoặc https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy text-sm">
+                    <p class="text-[11px] text-slate-400 mt-1">Để trống hoặc dùng <code>#</code> nếu đang phát triển.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Nhóm / Phân hệ</label>
+                        <select id="app-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy text-sm">
+                            <!-- Filled by JS -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Biểu tượng (Emoji / Ký tự)</label>
+                        <input type="text" id="app-icon" value="📁" maxlength="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy text-sm text-center text-lg">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Màu sắc nền biểu tượng</label>
+                    <div id="color-picker" class="flex flex-wrap gap-2">
+                        <!-- Rendered by JS -->
+                    </div>
+                    <input type="hidden" id="app-color" value="#1D4ED8">
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <input type="checkbox" id="app-new-tab" checked class="w-4 h-4 rounded text-navy focus:ring-navy">
+                    <label for="app-new-tab" class="text-sm text-slate-600">Mở trong tab trình duyệt mới</label>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    <button type="button" data-close-modal="modal-app" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-navy hover:bg-navy-light text-white text-sm font-semibold shadow-sm">Lưu ứng dụng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: GitHub Auto-Sync -->
+    <div id="modal-github" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-dark/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <h2 class="text-lg font-bold flex items-center gap-2">
+                    <i data-lucide="github" class="w-5 h-5 text-gold"></i>
+                    <span>Đồng bộ tự động từ GitHub</span>
+                </h2>
+                <button data-close-modal="modal-github" class="p-1 rounded-lg hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="form-github" class="p-6 space-y-4">
+                <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 leading-relaxed">
+                    Hệ thống sẽ quét repository GitHub công khai của bạn để tự động phát hiện các file <strong>.html</strong> mới (bỏ qua <code>index.html</code>) và thêm thành thẻ ứng dụng trên cổng.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">GitHub Username *</label>
+                        <input type="text" id="gh-user" required placeholder="VD: nguyenvana" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Tên Repository *</label>
+                        <input type="text" id="gh-repo" required placeholder="VD: cong-ung-dung" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Branch</label>
+                        <input type="text" id="gh-branch" value="main" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Thư mục con (tùy chọn)</label>
+                        <input type="text" id="gh-path" placeholder="VD: apps (hoặc để trống)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy text-sm">
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <input type="checkbox" id="gh-auto-sync" class="w-4 h-4 rounded text-navy focus:ring-navy">
+                    <label for="gh-auto-sync" class="text-sm text-slate-700">Tự động kiểm tra file mới mỗi khi mở trang</label>
+                </div>
+
+                <div id="gh-sync-result" class="hidden text-xs p-3 rounded-xl border"></div>
+
+                <div class="flex justify-between items-center pt-3 border-t border-slate-100">
+                    <button type="button" id="btn-save-gh-only" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium">
+                        Chỉ lưu cấu hình
+                    </button>
+                    <button type="submit" id="btn-run-gh-sync" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-navy hover:bg-navy-light text-white text-sm font-semibold shadow-sm">
+                        <i data-lucide="refresh-cw" class="w-4 h-4 text-gold"></i>
+                        <span>Lưu & Quét ngay</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Confirm Delete -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-dark/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center border border-slate-200">
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-800">Xác nhận xóa</h3>
+            <p id="confirm-message" class="text-sm text-slate-500 mt-1.5">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+            <div class="flex justify-center gap-3 mt-5">
+                <button data-close-modal="modal-confirm" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium">Hủy</button>
+                <button id="btn-confirm-ok" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm">Xóa</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <script>
+        /* =========================================================
+         * 1. DATA & CONSTANTS
+         * ========================================================= */
+        const STORAGE_KEY_APPS = 'hc_portal_apps_v1';
+        const STORAGE_KEY_GH   = 'hc_portal_github_v1';
+
+        const CATEGORIES = [
+            { id: 'all', name: 'Tất cả', badge: 'bg-slate-100 text-slate-700' },
+            { id: 'hanh-chinh', name: 'Hành chính - Hậu cần', badge: 'bg-blue-50 text-blue-700 border border-blue-200/70' },
+            { id: 'van-tai', name: 'Vận tải - Công tác', badge: 'bg-amber-50 text-amber-700 border border-amber-200/70' },
+            { id: 'van-thu', name: 'Văn thư - Mua sắm - Tài chính', badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200/70' },
+            { id: 'dao-tao', name: 'Đào tạo - Khảo thí', badge: 'bg-purple-50 text-purple-700 border border-purple-200/70' },
+            { id: 'khac', name: 'Khác / Cá nhân', badge: 'bg-rose-50 text-rose-700 border border-rose-200/70' }
+        ];
+
+        const ICON_COLORS = [
+            '#1D4ED8', '#0F766E', '#B45309', '#BE123C', '#7C3AED', 
+            '#0369A1', '#047857', '#C2410C', '#4338CA', '#334155', '#0F2342'
+        ];
+
+        const DEFAULT_APPS = [
+            // Nhóm Hành chính - Hậu cần (8)
+            { id: 'app-1', name: 'Sổ việc hành chính', desc: 'Ghi nhận, theo dõi và tổng hợp các công việc hành chính hằng ngày của phòng.', url: '#', category: 'hanh-chinh', icon: '📘', color: '#1D4ED8', newTab: true },
+            { id: 'app-2', name: 'Sổ giao việc', desc: 'Phân công nhiệm vụ, theo dõi tiến độ và hạn hoàn thành công việc nội bộ.', url: '#', category: 'hanh-chinh', icon: '📋', color: '#BE123C', newTab: true },
+            { id: 'app-3', name: 'Quản lý văn phòng phẩm & vật tư tiêu hao', desc: 'Theo dõi nhập - xuất - tồn giấy, mực, bút; cảnh báo định mức và in phiếu cấp phát.', url: '#', category: 'hanh-chinh', icon: '📦', color: '#0F766E', newTab: true },
+            { id: 'app-4', name: 'Quản lý tài sản cố định & CCDC', desc: 'Sổ theo dõi bàn ghế, máy chiếu, điều hòa; điều chuyển, kiểm kê và bàn giao.', url: '#', category: 'hanh-chinh', icon: '🖥️', color: '#0369A1', newTab: true },
+            { id: 'app-5', name: 'Bảo trì, sửa chữa & sự cố hạ tầng', desc: 'Tiếp nhận báo hỏng điện/nước/mạng, phân công xử lý, theo dõi chi phí nghiệm thu.', url: '#', category: 'hanh-chinh', icon: '🛠️', color: '#C2410C', newTab: true },
+            { id: 'app-6', name: 'Đặt phòng họp, hội trường & sự kiện', desc: 'Đăng ký sử dụng chống trùng lịch kèm checklist hậu cần âm thanh, nước uống, băng rôn.', url: '#', category: 'hanh-chinh', icon: '🏛️', color: '#4338CA', newTab: true },
+            { id: 'app-7', name: 'Kiểm tra định kỳ (PCCC, vệ sinh, an ninh)', desc: 'Nhắc hạn kiểm định PCCC, nạp bình, diệt côn trùng, camera và hợp đồng dịch vụ.', url: '#', category: 'hanh-chinh', icon: '🧯', color: '#DC2626', newTab: true },
+            { id: 'app-8', name: 'Quản lý chìa khóa & thẻ ra vào', desc: 'Sổ giao nhận chìa khóa dự phòng phòng học, kho, khu vực thi và cảnh báo quá hạn.', url: '#', category: 'hanh-chinh', icon: '🔑', color: '#B45309', newTab: true },
+
+            // Nhóm Vận tải - Công tác (3)
+            { id: 'app-9', name: 'Theo dõi nhiên liệu xe công vụ', desc: 'Giám sát định mức xăng dầu, hóa đơn nhiên liệu và quản lý nhiều xe công vụ.', url: '#', category: 'van-tai', icon: '⛽', color: '#C2410C', newTab: true },
+            { id: 'app-10', name: 'Điều xe công vụ & vận chuyển ngoài', desc: 'Lệnh điều xe, lịch trình, km đầu/cuối và theo dõi thuê xe tải/vận chuyển ngoài.', url: '#', category: 'van-tai', icon: '🚐', color: '#D97706', newTab: true },
+            { id: 'app-11', name: 'Hậu cần công tác & tiếp khách', desc: 'Tạm ứng - quyết toán công tác phí, định mức phòng nghỉ, chi phí tiếp khách khánh tiết.', url: '#', category: 'van-tai', icon: '🧳', color: '#0F2342', newTab: true },
+
+            // Nhóm Văn thư - Mua sắm - Tài chính (4)
+            { id: 'app-12', name: 'Quản lý & In hồ sơ thanh toán', desc: 'Lập, quản lý và in nhanh bộ hồ sơ đề nghị thanh toán chuẩn biểu mẫu CĐ GTVT TW III.', url: '#', category: 'van-thu', icon: '🧾', color: '#047857', newTab: true },
+            { id: 'app-13', name: 'Quản lý hóa đơn điện tử & nhà cung cấp', desc: 'Danh bạ nhà cung cấp, theo dõi hóa đơn VAT, trạng thái thanh toán và công nợ.', url: '#', category: 'van-thu', icon: '🏦', color: '#0F766E', newTab: true },
+            { id: 'app-14', name: 'Sổ công văn đến/đi & giao nhận bưu phẩm', desc: 'Quản lý số công văn tự tăng, cảnh báo hạn xử lý và sổ ký nhận chuyển phát nhanh.', url: '#', category: 'van-thu', icon: '📨', color: '#059669', newTab: true },
+            { id: 'app-15', name: 'Mua sắm nhỏ lẻ & so sánh chào giá', desc: 'Tổng hợp bảng so sánh 2-3 báo giá, tự động chọn giá thấp nhất và in đề xuất mua sắm.', url: '#', category: 'van-thu', icon: '⚖️', color: '#0D9488', newTab: true },
+
+            // Nhóm Đào tạo - Khảo thí (2)
+            { id: 'app-16', name: 'Xếp thời khóa biểu Cao đẳng', desc: 'Công cụ hỗ trợ xếp lịch học, phòng học và giảng viên cho các lớp Cao đẳng.', url: '#', category: 'dao-tao', icon: '📅', color: '#0369A1', newTab: true },
+            { id: 'app-17', name: 'Trích xuất lịch thi & phân công trực mở phòng', desc: 'Tổng hợp lịch thi tự động và lập bảng phân công cán bộ trực mở phòng thi.', url: '#', category: 'dao-tao', icon: '🗂️', color: '#7C3AED', newTab: true },
+
+            // Nhóm Khác / Cá nhân (1)
+            { id: 'app-18', name: 'Bàn tính Lotto 5/35', desc: 'Công cụ giải trí và thống kê số cá nhân.', url: '#', category: 'khac', icon: '🎯', color: '#92400E', newTab: true }
+        ];
+
+        /* =========================================================
+         * 2. STATE
+         * ========================================================= */
+        let apps = [];
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let manageMode = false;
+        let draggedId = null;
+        let confirmCallback = null;
+
+        let ghConfig = {
+            user: '',
+            repo: '',
+            branch: 'main',
+            path: '',
+            autoSync: false
+        };
+
+        /* =========================================================
+         * 3. INIT & STORAGE
+         * ========================================================= */
+        function loadState() {
+            try {
+                const savedApps = localStorage.getItem(STORAGE_KEY_APPS);
+                if (savedApps) {
+                    const parsed = JSON.parse(savedApps);
+                    apps = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_APPS];
+                } else {
+                    apps = [...DEFAULT_APPS];
+                    saveApps();
+                }
+
+                const savedGh = localStorage.getItem(STORAGE_KEY_GH);
+                if (savedGh) {
+                    ghConfig = { ...ghConfig, ...JSON.parse(savedGh) };
+                }
+            } catch (err) {
+                console.error('Lỗi đọc LocalStorage:', err);
+                apps = [...DEFAULT_APPS];
+            }
+        }
+
+        function saveApps() {
+            try {
+                localStorage.setItem(STORAGE_KEY_APPS, JSON.stringify(apps));
+            } catch (err) {
+                showToast('Không thể lưu dữ liệu vào trình duyệt!', 'error');
+            }
+        }
+
+        function saveGhConfig() {
+            localStorage.setItem(STORAGE_KEY_GH, JSON.stringify(ghConfig));
+            updateGithubStatusBadge();
+        }
+
+        /* =========================================================
+         * 4. RENDERING
+         * ========================================================= */
+        function renderCategoryFilters() {
+            const container = document.getElementById('category-filters');
+            const select = document.getElementById('app-category');
+            
+            container.innerHTML = CATEGORIES.map(cat => {
+                const count = cat.id === 'all' ? apps.length : apps.filter(a => a.category === cat.id).length;
+                const isActive = activeCategory === cat.id;
+                return `
+                    <button 
+                        data-cat="${cat.id}"
+                        class="cat-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition border ${
+                            isActive 
+                                ? 'bg-navy text-white border-navy shadow-sm' 
+                                : 'bg-white text-slate-600 border-slate-200 hover:border-navy/40 hover:text-navy'
+                        }"
+                    >
+                        <span>${cat.name}</span>
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? 'bg-gold text-navy-dark font-bold' : 'bg-slate-100 text-slate-500'}">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Populate modal select (exclude 'all')
+            select.innerHTML = CATEGORIES.filter(c => c.id !== 'all').map(cat => 
+                `<option value="${cat.id}">${cat.name}</option>`
+            ).join('');
+
+            container.querySelectorAll('.cat-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeCategory = btn.dataset.cat;
+                    renderCategoryFilters();
+                    renderApps();
+                });
+            });
+        }
+
+        function renderColorPicker() {
+            const picker = document.getElementById('color-picker');
+            picker.innerHTML = ICON_COLORS.map(hex => `
+                <button type="button" data-color="${hex}" 
+                    class="w-7 h-7 rounded-lg transition transform hover:scale-110 ring-offset-2 border border-black/10"
+                    style="background-color: ${hex};"
+                    title="${hex}">
+                </button>
+            `).join('');
+
+            picker.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => selectColor(btn.dataset.color));
+            });
+        }
+
+        function selectColor(hex) {
+            document.getElementById('app-color').value = hex;
+            document.querySelectorAll('#color-picker button').forEach(btn => {
+                if (btn.dataset.color === hex) {
+                    btn.classList.add('ring-2', 'ring-navy', 'scale-110');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-navy', 'scale-110');
+                }
+            });
+        }
+
+        function getCategoryMeta(catId) {
+            return CATEGORIES.find(c => c.id === catId) || CATEGORIES[CATEGORIES.length - 1];
+        }
+
+        function renderApps() {
+            const grid = document.getElementById('apps-grid');
+            const emptyState = document.getElementById('empty-state');
+            document.getElementById('stat-total-apps').textContent = apps.length;
+
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = apps.filter(app => {
+                const matchCat = activeCategory === 'all' || app.category === activeCategory;
+                const matchSearch = !q || 
+                    app.name.toLowerCase().includes(q) || 
+                    (app.desc && app.desc.toLowerCase().includes(q));
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.classList.toggle('manage-mode', manageMode);
+
+            grid.innerHTML = filtered.map(app => {
+                const cat = getCategoryMeta(app.category);
+                const isPlaceholder = !app.url || app.url === '#';
+                return `
+                    <div 
+                        class="app-card group relative bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between min-h-[152px]"
+                        data-id="${app.id}"
+                        draggable="${manageMode ? 'true' : 'false'}"
+                    >
+                        <!-- Manage Controls -->
+                        ${manageMode ? `
+                            <div class="absolute top-3 right-3 flex items-center gap-1 z-10">
+                                <button data-action="edit" data-id="${app.id}" title="Chỉnh sửa" class="p-1.5 rounded-lg bg-slate-100 hover:bg-navy hover:text-white text-slate-600 transition">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button data-action="delete" data-id="${app.id}" title="Xóa" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 transition">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition text-slate-400">
+                                <i data-lucide="${isPlaceholder ? 'wrench' : 'arrow-up-right'}" class="w-4 h-4"></i>
+                            </div>
+                        `}
+
+                        <!-- Card Clickable Body -->
+                        <div class="flex items-start gap-4 ${manageMode ? 'pr-14' : 'pr-5'}">
+                            <div 
+                                class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl text-white shrink-0 shadow-md"
+                                style="background: linear-gradient(135deg, ${app.color || '#1D4ED8'}, ${adjustColor(app.color || '#1D4ED8', -20)});"
+                            >
+                                ${escapeHtml(app.icon || '📁')}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h3 class="font-bold text-slate-800 group-hover:text-navy transition text-[15px] leading-snug line-clamp-2">
+                                    ${escapeHtml(app.name)}
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+                                    ${escapeHtml(app.desc || 'Ứng dụng nghiệp vụ nội bộ.')}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium ${cat.badge}">
+                                ${cat.name}
+                            </span>
+                            ${app.source === 'github' ? `
+                                <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                                    <i data-lucide="github" class="w-3 h-3"></i> Auto
+                                </span>
+                            ` : isPlaceholder ? `
+                                <span class="text-[11px] text-amber-600 font-medium">Chưa gắn link</span>
+                            ` : `
+                                <span class="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Sẵn sàng
+                                </span>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Re-init Lucide icons inside rendered cards
+            lucide.createIcons();
+            attachCardEvents();
+        }
+
+        function attachCardEvents() {
+            const grid = document.getElementById('apps-grid');
+            grid.querySelectorAll('.app-card').forEach(card => {
+                const id = card.dataset.id;
+
+                // Click to open app when not in manage mode
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('button[data-action]')) return;
+                    if (manageMode) return;
+
+                    const app = apps.find(a => a.id === id);
+                    if (!app) return;
+                    if (!app.url || app.url === '#') {
+                        showToast(`"${app.name}" chưa được gắn đường dẫn URL. Bật "Sắp xếp & Quản lý" để thêm link!`, 'info');
+                        return;
+                    }
+                    if (app.newTab !== false) {
+                        window.open(app.url, '_blank', 'noopener,noreferrer');
+                    } else {
+                        window.location.href = app.url;
+                    }
+                });
+
+                // Drag & Drop events (when manageMode is on)
+                if (manageMode) {
+                    card.addEventListener('dragstart', (e) => {
+                        draggedId = id;
+                        card.classList.add('dragging');
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', id);
+                    });
+
+                    card.addEventListener('dragend', () => {
+                        card.classList.remove('dragging');
+                        grid.querySelectorAll('.app-card').forEach(c => c.classList.remove('drag-over'));
+                        draggedId = null;
+                    });
+
+                    card.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        if (draggedId && draggedId !== id) {
+                            card.classList.add('drag-over');
+                        }
+                    });
+
+                    card.addEventListener('dragleave', () => {
+                        card.classList.remove('drag-over');
+                    });
+
+                    card.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        card.classList.remove('drag-over');
+                        const fromId = draggedId || e.dataTransfer.getData('text/plain');
+                        if (!fromId || fromId === id) return;
+
+                        const fromIdx = apps.findIndex(a => a.id === fromId);
+                        const toIdx = apps.findIndex(a => a.id === id);
+                        if (fromIdx === -1 || toIdx === -1) return;
+
+                        const [moved] = apps.splice(fromIdx, 1);
+                        apps.splice(toIdx, 0, moved);
+                        saveApps();
+                        renderApps();
+                        showToast('Đã cập nhật vị trí thẻ ứng dụng!', 'success');
+                    });
+                }
+            });
+
+            // Edit / Delete buttons
+            grid.querySelectorAll('button[data-action="edit"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openAppModal(btn.dataset.id);
+                });
+            });
+            grid.querySelectorAll('button[data-action="delete"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const app = apps.find(a => a.id === btn.dataset.id);
+                    if (!app) return;
+                    openConfirm(
+                        'Xóa ứng dụng',
+                        `Bạn có chắc chắn muốn xóa thẻ "${app.name}" khỏi cổng không?`,
+                        () => {
+                            apps = apps.filter(a => a.id !== app.id);
+                            saveApps();
+                            renderCategoryFilters();
+                            renderApps();
+                            showToast(`Đã xóa "${app.name}"`, 'success');
+                        }
+                    );
+                });
+            });
+        }
+
+        /* =========================================================
+         * 5. MODALS & CRUD
+         * ========================================================= */
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function openAppModal(editId = null) {
+            const title = document.getElementById('modal-app-title');
+            const form = document.getElementById('form-app');
+            form.reset();
+
+            if (editId) {
+                const app = apps.find(a => a.id === editId);
+                if (!app) return;
+                title.innerHTML = `<i data-lucide="pencil" class="w-5 h-5 text-gold"></i><span>Chỉnh sửa ứng dụng</span>`;
+                document.getElementById('app-id').value = app.id;
+                document.getElementById('app-name').value = app.name;
+                document.getElementById('app-desc').value = app.desc || '';
+                document.getElementById('app-url').value = app.url === '#' ? '' : (app.url || '');
+                document.getElementById('app-category').value = app.category;
+                document.getElementById('app-icon').value = app.icon || '📁';
+                document.getElementById('app-new-tab').checked = app.newTab !== false;
+                selectColor(app.color || '#1D4ED8');
+            } else {
+                title.innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-gold"></i><span>Thêm ứng dụng mới</span>`;
+                document.getElementById('app-id').value = '';
+                document.getElementById('app-category').value = activeCategory === 'all' ? 'hanh-chinh' : activeCategory;
+                document.getElementById('app-icon').value = '📄';
+                document.getElementById('app-new-tab').checked = true;
+                selectColor('#1D4ED8');
+            }
+            lucide.createIcons();
+            openModal('modal-app');
+        }
+
+        function openConfirm(title, message, onOk) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onOk;
+            openModal('modal-confirm');
+        }
+
+        /* =========================================================
+         * 6. GITHUB AUTO-SYNC
+         * ========================================================= */
+        function updateGithubStatusBadge() {
+            const badge = document.getElementById('github-status-badge');
+            if (ghConfig.user && ghConfig.repo) {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Đã liên kết: <strong class="text-slate-700">${escapeHtml(ghConfig.user)}/${escapeHtml(ghConfig.repo)}</strong>`;
+            } else {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-300"></span> Chưa cấu hình GitHub`;
+            }
+        }
+
+        function formatFileNameToTitle(fileName) {
+            const clean = fileName.replace(/\.html?$/i, '').replace(/[-_]+/g, ' ').trim();
+            if (!clean) return fileName;
+            return clean.charAt(0).toUpperCase() + clean.slice(1);
+        }
+
+        async function syncFromGithub(silent = false) {
+            const resultBox = document.getElementById('gh-sync-result');
+            const btn = document.getElementById('btn-run-gh-sync');
+
+            if (!ghConfig.user || !ghConfig.repo) {
+                if (!silent) showToast('Vui lòng nhập GitHub Username và Tên Repository!', 'error');
+                return;
+            }
+
+            const cleanPath = (ghConfig.path || '').replace(/^\/+|\/+$/g, '');
+            const branch = ghConfig.branch || 'main';
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.user)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}?ref=${encodeURIComponent(branch)}`;
+
+            if (!silent) {
+                btn.disabled = true;
+                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Đang quét...</span>`;
+                lucide.createIcons();
+                resultBox.classList.add('hidden');
+            }
+
+            try {
+                const res = await fetch(apiUrl);
+                if (!res.ok) {
+                    throw new Error(res.status === 404 ? 'Không tìm thấy repo/thư mục (kiểm tra lại tên, branch hoặc repo đang Private).' : `Lỗi GitHub API (${res.status})`);
+                }
+                const files = await res.json();
+                if (!Array.isArray(files)) {
+                    throw new Error('Đường dẫn chỉ định không phải là thư mục.');
+                }
+
+                // Filter .html files excluding index.html
+                const htmlFiles = files.filter(f => 
+                    f.type === 'file' && 
+                    /\.html?$/i.test(f.name) && 
+                    f.name.toLowerCase() !== 'index.html'
+                );
+
+                let addedCount = 0;
+                htmlFiles.forEach(file => {
+                    const pagePath = cleanPath ? `${cleanPath}/${file.name}` : file.name;
+                    const pageUrl = `https://${ghConfig.user}.github.io/${ghConfig.repo}/${pagePath}`;
+
+                    // Check duplicates by URL or filename
+                    const exists = apps.some(a => 
+                        (a.url && a.url.toLowerCase() === pageUrl.toLowerCase()) ||
+                        (a.url && a.url.toLowerCase().endsWith('/' + file.name.toLowerCase())) ||
+                        (a.url && a.url.toLowerCase() === file.name.toLowerCase())
+                    );
+
+                    if (!exists) {
+                        apps.push({
+                            id: 'gh-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                            name: formatFileNameToTitle(file.name),
+                            desc: `Tự động đồng bộ từ GitHub (${file.name}).`,
+                            url: pageUrl,
+                            category: 'hanh-chinh',
+                            icon: '🌐',
+                            color: '#0F2342',
+                            newTab: true,
+                            source: 'github'
+                        });
+                        addedCount++;
+                    }
+                });
+
+                if (addedCount > 0) {
+                    saveApps();
+                    renderCategoryFilters();
+                    renderApps();
+                }
+
+                const msg = addedCount > 0 
+                    ? `Thành công! Đã tự động thêm <strong>${addedCount}</strong> ứng dụng mới từ ${htmlFiles.length} file HTML tìm thấy.`
+                    : `Đã quét ${htmlFiles.length} file HTML. Không có ứng dụng mới nào chưa thêm.`;
+
+                if (!silent) {
+                    resultBox.className = 'text-xs p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800';
+                    resultBox.innerHTML = msg;
+                    resultBox.classList.remove('hidden');
+                    showToast(addedCount > 0 ? `Đã thêm ${addedCount} app từ GitHub!` : 'Dữ liệu đã đồng bộ mới nhất!', 'success');
+                } else if (addedCount > 0) {
+                    showToast(`Tự động phát hiện và thêm ${addedCount} app mới từ GitHub!`, 'success');
+                }
+            } catch (err) {
+                if (!silent) {
+                    resultBox.className = 'text-xs p-3 rounded-xl border bg-rose-50 border-rose-200 text-rose-700';
+                    resultBox.textContent = err.message;
+                    resultBox.classList.remove('hidden');
+                    showToast('Đồng bộ GitHub thất bại!', 'error');
+                }
+            } finally {
+                if (!silent) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4 text-gold"></i><span>Lưu & Quét ngay</span>`;
+                    lucide.createIcons();
+                }
+            }
+        }
+
+        /* =========================================================
+         * 7. HELPERS (Clock, Toast, Escape, Color)
+         * ========================================================= */
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-clock').textContent = now.toLocaleTimeString('vi-VN', { hour12: false });
+            document.getElementById('live-date').textContent = now.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-navy text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 ${colors[type] || colors.info}`;
+            el.innerHTML = `<span class="flex-1">${escapeHtml(message)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 250);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function adjustColor(hex, amt) {
+            try {
+                let col = hex.replace('#', '');
+                if (col.length === 3) col = col.split('').map(c => c + c).join('');
+                const num = parseInt(col, 16);
+                let r = Math.min(255, Math.max(0, (num >> 16) + amt));
+                let g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amt));
+                let b = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+                return `#${(1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1)}`;
+            } catch {
+                return hex;
+            }
+        }
+
+        /* =========================================================
+         * 8. EVENT BINDINGS
+         * ========================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderColorPicker();
+            renderCategoryFilters();
+            renderApps();
+            updateGithubStatusBadge();
+            updateClock();
+            setInterval(updateClock, 1000);
+            lucide.createIcons();
+
+            // Auto-sync on load if enabled
+            if (ghConfig.autoSync && ghConfig.user && ghConfig.repo) {
+                syncFromGithub(true);
+            }
+
+            // Search
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderApps();
+            });
+
+            document.getElementById('btn-clear-filter').addEventListener('click', () => {
+                searchQuery = '';
+                activeCategory = 'all';
+                document.getElementById('search-input').value = '';
+                renderCategoryFilters();
+                renderApps();
+            });
+
+            // Add App button
+            document.getElementById('btn-add-app').addEventListener('click', () => openAppModal());
+
+            // Toggle Manage & Drag Mode
+            const toggleManage = () => {
+                manageMode = !manageMode;
+                const btn = document.getElementById('btn-toggle-manage');
+                const banner = document.getElementById('manage-banner');
+                if (manageMode) {
+                    btn.classList.add('bg-gold', 'text-navy-dark', 'border-gold', 'font-semibold');
+                    btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+                    banner.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('bg-gold', 'text-navy-dark', 'border-gold', 'font-semibold');
+                    btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+                    banner.classList.add('hidden');
+                }
+                renderApps();
+            };
+            document.getElementById('btn-toggle-manage').addEventListener('click', toggleManage);
+            document.getElementById('btn-done-manage').addEventListener('click', toggleManage);
+
+            // Form Add/Edit App Submit
+            document.getElementById('form-app').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('app-id').value;
+                const payload = {
+                    name: document.getElementById('app-name').value.trim(),
+                    desc: document.getElementById('app-desc').value.trim(),
+                    url: document.getElementById('app-url').value.trim() || '#',
+                    category: document.getElementById('app-category').value,
+                    icon: document.getElementById('app-icon').value.trim() || '📁',
+                    color: document.getElementById('app-color').value || '#1D4ED8',
+                    newTab: document.getElementById('app-new-tab').checked
+                };
+
+                if (id) {
+                    const idx = apps.findIndex(a => a.id === id);
+                    if (idx !== -1) apps[idx] = { ...apps[idx], ...payload };
+                    showToast('Đã cập nhật thông tin ứng dụng!', 'success');
+                } else {
+                    apps.unshift({ id: 'app-' + Date.now(), ...payload });
+                    showToast('Đã thêm ứng dụng mới thành công!', 'success');
+                }
+
+                saveApps();
+                renderCategoryFilters();
+                renderApps();
+                closeModal('modal-app');
+            });
+
+            // GitHub Modal
+            document.getElementById('btn-github-sync').addEventListener('click', () => {
+                document.getElementById('gh-user').value = ghConfig.user || '';
+                document.getElementById('gh-repo').value = ghConfig.repo || '';
+                document.getElementById('gh-branch').value = ghConfig.branch || 'main';
+                document.getElementById('gh-path').value = ghConfig.path || '';
+                document.getElementById('gh-auto-sync').checked = !!ghConfig.autoSync;
+                document.getElementById('gh-sync-result').classList.add('hidden');
+                openModal('modal-github');
+            });
+
+            const readGhForm = () => {
+                ghConfig = {
+                    user: document.getElementById('gh-user').value.trim(),
+                    repo: document.getElementById('gh-repo').value.trim(),
+                    branch: document.getElementById('gh-branch').value.trim() || 'main',
+                    path: document.getElementById('gh-path').value.trim(),
+                    autoSync: document.getElementById('gh-auto-sync').checked
+                };
+                saveGhConfig();
+            };
+
+            document.getElementById('btn-save-gh-only').addEventListener('click', () => {
+                readGhForm();
+                showToast('Đã lưu cấu hình GitHub!', 'success');
+            });
+
+            document.getElementById('form-github').addEventListener('submit', (e) => {
+                e.preventDefault();
+                readGhForm();
+                syncFromGithub(false);
+            });
+
+            // Backup Dropdown
+            const dropdown = document.getElementById('backup-dropdown');
+            document.getElementById('btn-backup-menu').addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdown.classList.toggle('hidden');
+            });
+            document.addEventListener('click', () => dropdown.classList.add('hidden'));
+
+            // Export JSON
+            document.getElementById('btn-export-json').addEventListener('click', () => {
+                const data = JSON.stringify({ apps, ghConfig, exportedAt: new Date().toISOString() }, null, 2);
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `cong-ung-dung-hanh-chinh-backup-${new Date().toISOString().slice(0,10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Đã xuất file sao lưu JSON!', 'success');
+            });
+
+            // Import JSON
+            document.getElementById('input-import-json').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        if (Array.isArray(parsed.apps)) {
+                            apps = parsed.apps;
+                            saveApps();
+                        }
+                        if (parsed.ghConfig) {
+                            ghConfig = { ...ghConfig, ...parsed.ghConfig };
+                            saveGhConfig();
+                        }
+                        renderCategoryFilters();
+                        renderApps();
+                        showToast('Khôi phục dữ liệu thành công!', 'success');
+                    } catch {
+                        showToast('File JSON không hợp lệ!', 'error');
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+
+            // Reset Default
+            document.getElementById('btn-reset-default').addEventListener('click', () => {
+                openConfirm(
+                    'Khôi phục mặc định',
+                    'Toàn bộ thay đổi hiện tại sẽ được thay bằng danh sách 18 ứng dụng chuẩn ban đầu. Bạn đồng ý chứ?',
+                    () => {
+                        apps = [...DEFAULT_APPS];
+                        saveApps();
+                        renderCategoryFilters();
+                        renderApps();
+                        showToast('Đã khôi phục 18 ứng dụng mặc định!', 'success');
+                    }
+                );
+            });
+
+            // Close modals
+            document.querySelectorAll('[data-close-modal]').forEach(btn => {
+                btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+            });
+
+            document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+                if (typeof confirmCallback === 'function') confirmCallback();
+                confirmCallback = null;
+                closeModal('modal-confirm');
+            });
+        });
+    </script>
+</body>
+</html>
